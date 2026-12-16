@@ -687,7 +687,6 @@ body{line-height:1.45}
 .lsw-list i:nth-child(4){display:none}
 
 /* themes */
-.screen.t-contrast .aa-ic{background:#000;color:var(--accent);box-shadow:inset 0 0 0 2px #fff}
 .screen.t-contrast .aa-ic-assistant{background:#EAF6FD}
 .aa-ic.aa-ic-img,.screen.t-contrast .aa-ic.aa-ic-img{background:none;box-shadow:none;border-radius:0;object-fit:contain;display:block}
 .aa-tiles.grid .aa-ic-img{height:auto;aspect-ratio:1}
@@ -823,8 +822,6 @@ body{min-height:100vh;min-height:100svh}
 @media (max-width:760px){.phone{height:100vh;height:100dvh}}
 
 /* high contrast keeps flat, solid colours */
-.screen.t-contrast .aa-ic:not(.aa-ic-img):not(.aa-ic-assistant){background:#000;color:#FFD60A;box-shadow:inset 0 0 0 2px #fff}
-.screen.t-contrast .aa-ic svg{filter:none}
 .screen.t-contrast .themeopt.on,.screen.t-contrast .segopt.on{background:#000;box-shadow:0 0 0 3px var(--accent)}
 .screen.t-contrast .store.sel,.screen.t-contrast .coupon.on,.screen.t-contrast .aa-add.on{background:#000}
 .screen.t-contrast .content{-webkit-mask-image:none;mask-image:none}
@@ -1191,6 +1188,54 @@ body.show-panel .panel{display:block!important;position:fixed;top:16px;left:16px
 .tu-amt{min-height:56px;border-radius:16px;background:var(--field);font-size:var(--fs-body);font-weight:700;color:var(--ink);border:3px solid transparent}
 .tu-amt.on{background:var(--blue-tint);border-color:var(--accent);color:var(--ink)}
 .big-text .tu-amts{grid-template-columns:repeat(2,1fr)}
+
+/* Home fits one screen: the tiles share the height that is left, icons shrink to fit; scrolling only
+   returns when the text is so large that the tiles would get too small to read */
+.content.tab-discover{display:flex;flex-direction:column;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+.content.tab-discover .aa-hello{flex:none}
+.content.tab-discover .aa-tiles{flex:1 1 auto;min-height:0;align-content:stretch;padding-top:var(--sp-2);padding-bottom:var(--sp-2)}
+.content.tab-discover .aa-tiles.grid{grid-auto-rows:minmax(8.75rem,1fr)}
+.content.tab-discover .aa-tiles.list{grid-auto-rows:minmax(4.25rem,1fr)}
+.content.tab-discover .aa-tile{container-type:size;min-height:0;justify-content:center}
+.content.tab-discover .aa-tiles.grid .aa-tile{padding:10px 8px 12px;gap:8px}
+.content.tab-discover .aa-tiles.grid .aa-ic{width:clamp(44px,calc(100cqh - 4.5rem),118px);height:auto;aspect-ratio:1}
+.content.tab-discover .aa-tiles.list .aa-tile{min-height:0;padding-top:8px;padding-bottom:8px}
+.content.tab-discover .aa-tiles.list .aa-ic{width:clamp(44px,calc(100cqh - 16px),64px);height:auto;aspect-ratio:1}
+.content.tab-discover{-webkit-mask-image:none;mask-image:none}
+
+/* assistant pop-up: larger, easier-to-read text (body 18px, label 16px, buttons 17px) */
+.bubble{width:min(316px,calc(100% - 32px));padding:12px 14px 14px;font-size:1.125rem;line-height:1.4}
+.bubble .who{font-size:1rem;margin-bottom:6px}
+.bubble .acts{gap:10px;margin-top:12px}
+.bubble .acts button{min-height:48px;font-size:1.0625rem;padding:0 14px;border-radius:24px}
+.bubble .x{font-size:1.125rem}
+
+/* High contrast: pop-ups follow the theme — black, white frame, yellow accents */
+.screen.t-contrast .bubble{background:#000;color:#fff;border:3px solid #fff;box-shadow:none}
+.screen.t-contrast .bubble::after{background:#000;border-right:3px solid #fff;border-bottom:3px solid #fff;bottom:-10px}
+.screen.t-contrast .bubble .who{color:#FFD60A}
+.screen.t-contrast .bubble .x{color:#fff}
+.screen.t-contrast .bubble .yes{background:#FFD60A;color:#000}
+.screen.t-contrast .bubble .no{background:#000;color:#FFD60A;box-shadow:inset 0 0 0 3px #FFD60A}
+.screen.t-contrast .toast{background:#000;color:#fff;box-shadow:0 0 0 3px #fff}
+.screen.t-contrast .toast .undo{color:#000;background:#FFD60A}
+.screen.t-contrast .sheet,.screen.t-contrast .modal{box-shadow:0 0 0 3px #fff}
+
+/* compact text size (A− / A+) next to Back and on the Home greeting */
+.aa-top{display:flex;align-items:center;gap:var(--sp-2)}
+.aa-top .aa-back{flex:1;min-width:0}
+.aa-hello{flex-direction:row!important;align-items:center;justify-content:space-between;gap:var(--sp-3)}
+.aa-hello-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ts-mini{display:flex;flex:none;background:var(--card);border-radius:32px;padding:4px;gap:2px;box-shadow:var(--card-sh)}
+.ts-mini button{min-width:48px;height:56px;border-radius:28px;display:flex;align-items:baseline;justify-content:center;gap:1px;color:var(--accent);font-weight:700;padding:0 8px;line-height:56px}
+.ts-mini button:hover{background:var(--field)}
+.ts-mini .a-s{font-size:15px}.ts-mini .a-l{font-size:22px}
+.ts-mini button>span[aria-hidden]{font-size:15px}
+.ts-mini button[aria-disabled="true"]{color:var(--muted);opacity:.8}
+.aa-hello .ts-mini button{height:48px;line-height:48px}
+.screen.t-dark .ts-mini{background:var(--raised)}
+.screen.t-contrast .ts-mini{background:#000;box-shadow:0 0 0 3px #fff}
+.screen.t-contrast .ts-mini button{color:#FFD60A}
 </style>
 </head>
 <body>
@@ -1374,8 +1419,10 @@ function aaTile(attr,key,label,sub,badge){
  return `<button class="aa-tile" ${attr}>${HOME_IC[key]?`<img class="aa-ic aa-ic-img" style="--h:${AA_HUE[key]}" src="${HOME_IC[key]}" alt="" aria-hidden="true">`:`<span class="aa-ic aa-ic-${key}" style="--ic:${AA_COL[key]};--h:${AA_HUE[key]};${AA_C[key]?'--c:'+AA_C[key]:''}" aria-hidden="true">${key==='assistant'?mascot():AI[key]}</span>`}<span class="aa-txt"><span class="aa-lbl">${label}</span>${sub?`<span class="aa-sub${/^[“"]/.test(sub)?' hq':''}">${sub}</span>`:''}</span>${badge?`<span class="aa-bdg" aria-label="${badge} items">${badge}</span>`:''}</button>`;
 }
 const aaTiles=t=>`<div class="aa-tiles ${lay()}">${t.join('')}</div>`;
+/* compact text-size control shown on every screen except Settings (which has the full one) */
+const tsMini=()=>S.sub==='prefs'?'':`<div class="ts-mini" role="group" aria-label="Text size, now ${Math.round(S.prefs.text*100)} percent"><button data-text="-1" aria-label="Smaller text" ${S.prefs.text<=1?'aria-disabled="true"':''}><span class="a-s">A</span><span aria-hidden="true">−</span></button><button data-text="1" aria-label="Larger text" ${S.prefs.text>=1.5?'aria-disabled="true"':''}><span class="a-l">A</span><span aria-hidden="true">+</span></button></div>`;
 function aaHead(title,back,intro){
- return `${back?`<div class="aa-top"><button class="aa-back" ${back}>${AI.back}<span>Back</span></button></div>`:''}<h1 class="aa-title">${title}</h1>${intro?`<p class="aa-intro">${intro}</p>`:''}`;
+ return `${back?`<div class="aa-top"><button class="aa-back" ${back}>${AI.back}<span>Back</span></button>${tsMini()}</div>`:''}<h1 class="aa-title">${title}</h1>${intro?`<p class="aa-intro">${intro}</p>`:''}`;
 }
 function aaProd(o,o2){
  o2=o2||{};const on=inList(o.id),ph=PHOTO[o.id];
@@ -1388,7 +1435,7 @@ const aaProds=items=>`<div class="aa-prods ${lay()}">${items.join('')}</div>`;
 /* ---------- screens ---------- */
 function discover(){
  const n=pending().length;
- return `<div class="aa-hello"><span class="aa-hi">Hi Laura</span><span class="aa-brand">My Albert Heijn</span></div>`+aaTiles([
+ return `<div class="aa-hello"><div class="aa-hello-t"><span class="aa-hi">Hi Laura</span><span class="aa-brand">My Albert Heijn</span></div>${tsMini()}</div>`+aaTiles([
   aaTile('data-go="offers"','offers','Offers',offers.length+' this week'),
   aaTile('data-go="personal"','personal','Personal offers',(offers.length-1)+' for you'),
   aaTile('data-go="low"','low','Running low',lowStock.length+' items'),
@@ -1558,12 +1605,12 @@ function setText(d){
 function displayOptions(){
  const pct=Math.round(S.prefs.text*100);
  return `<div class="sec-t" style="font-size:1rem">Display</div><div class="sec-s">Layout, colours and text size</div>${layoutOptions()}
- <div class="themes" role="radiogroup" aria-label="Colour theme">${THEMES.map(([k,l,d])=>`<button class="themeopt ${S.prefs.theme===k?'on':''} ${S.swap==='th-'+k?'swap':''}" role="radio" aria-checked="${S.prefs.theme===k}" data-theme="${k}"><span class="thsw thsw-${k}" aria-hidden="true">Aa</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
+ <div class="themes" role="radiogroup" aria-label="Colour theme">${THEMES.map(([k,l,d])=>`<button class="themeopt ${S.prefs.theme===k?'on':''} ${S.swap==='th-'+k?'swap':''}" role="radio" aria-checked="${S.prefs.theme===k}" data-th="${k}"><span class="thsw thsw-${k}" aria-hidden="true">Aa</span><span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>
  <div class="textsize"><div class="ts-head"><b id="tsLbl">Text size</b><div class="ts-ctrl" role="group" aria-labelledby="tsLbl"><button data-text="-1" aria-label="Smaller text">A−</button><span class="ts-val" aria-live="polite">${pct}%</span><button data-text="1" aria-label="Larger text">A+</button></div></div>
  <p class="ts-prev">Spaghetti 500 g · € 1.29. Aisle 5, pasta, rice and baking.</p></div>`;
 }
 /* keep keyboard focus on the same control after the screen is redrawn */
-const FOCUS_ATTRS=['data-grip','data-layout','data-go','data-add','data-inc','data-dec','data-sub','data-pref','data-theme','data-text','data-mode','data-store','data-coupon','data-trip','data-do','data-rm'];
+const FOCUS_ATTRS=['data-grip','data-layout','data-go','data-add','data-inc','data-dec','data-sub','data-pref','data-th','data-text','data-mode','data-store','data-coupon','data-trip','data-do','data-rm'];
 function focusKey(){
  const a=document.activeElement;if(!a||!a.closest||!a.closest('#content,#tabbar'))return null;
  for(const k of FOCUS_ATTRS){if(a.hasAttribute(k))return `[${k}="${a.getAttribute(k)}"]`}
@@ -1602,7 +1649,7 @@ const bubbles={
 function showBubble(){
  const b=document.getElementById('bubble');
  S.askBalance=false;
- if((S.bubbleOff&&S.tab!=='more')||S.overlay||(S.tab==='more'&&S.balanceAsked)){b.innerHTML='';return}
+ if((S.bubbleOff&&S.tab!=='more')||S.overlay||(S.tab==='more'&&(S.balanceAsked||S.moreBubbleDone))){b.innerHTML='';return}
  if(S.tab==='more')S.askBalance=true;
  const x=bubbles[S.tab];
  b.innerHTML=`<div class="bubble" role="dialog" aria-label="Assistant suggestion"><div class="who"><span>Say “Hey Albert!”</span><button class="x" data-do="hideBubble" aria-label="Dismiss">✕</button></div>${x.t}<div class="acts"><button class="yes" data-hc="${x.a}">${x.yes||'Yes, help me'}</button><button class="no" data-do="${x.a==='balance'?'noBalance':'hideBubble'}">${x.no||'Not now'}</button></div></div>`;
@@ -2128,7 +2175,7 @@ document.addEventListener('click',e=>{
  const tu=e.target.closest('[data-tu]');if(tu){S.topAmt=+tu.dataset.tu;topUp(S._tuMsg);const b=document.querySelector(`[data-tu="${S.topAmt}"]`);if(b)b.focus();return}
  const pm=e.target.closest('[data-pm]');if(pm){S.payMethod=pm.dataset.pm;closeLayer();render();say((S.payMethod==='register'?'Pay at the register':'In-app wallet')+' selected.');return}
  const ly=e.target.closest('[data-layout]');if(ly){S.prefs.layout=ly.dataset.layout;render();say((S.prefs.layout==='list'?'List':'Grid')+' layout on.');return}
- const th=e.target.closest('[data-theme]');if(th){S.prefs.theme=th.dataset.theme;S.swap='th-'+th.dataset.theme;setTimeout(()=>{S.swap=null},400);render();say(THEMES.find(x=>x[0]===S.prefs.theme)[1]+' theme on.');return}
+ const th=e.target.closest('#screen [data-th]');if(th){S.prefs.theme=th.dataset.th;S.swap='th-'+th.dataset.th;setTimeout(()=>{S.swap=null},400);render();say(THEMES.find(x=>x[0]===S.prefs.theme)[1]+' theme on.');return}
  const tz=e.target.closest('[data-text]');if(tz){setText(+tz.dataset.text);return}
  const md=e.target.closest('[data-mode]');if(md){setMode(md.dataset.mode);return}
  const pf=e.target.closest('[data-pref]');if(pf){const k=pf.dataset.pref;S.prefs[k]=!S.prefs[k];S.swap=k;render();setTimeout(()=>{S.swap=null},400);say((S.prefs[k]?'On: ':'Off: ')+pf.querySelector('span').textContent);return}
@@ -2141,7 +2188,7 @@ document.addEventListener('click',e=>{
  const dec=e.target.closest('[data-dec]');if(dec){changeQty(dec.dataset.dec,-1);return}
  const cm=e.target.closest('[data-cam]');if(cm){camDrop(cm.dataset.cam);return}
  const sl=e.target.closest('[data-sel]');if(sl){toggleSel(sl.dataset.sel);return}
- const h=e.target.closest('[data-hc]');if(h){if(h.dataset.hc==='balance')S.balanceAsked=true;S.voice=true;hc(h.dataset.hc);return}
+ const h=e.target.closest('[data-hc]');if(h){if(h.dataset.hc==='balance'){S.balanceAsked=true;S.moreBubbleDone=true}S.voice=true;hc(h.dataset.hc);return}
  const n=e.target.closest('[data-navto]');if(n){closeLayer();S.tab=n.dataset.navto;S.sub=null;S.balanceAsked=false;render();document.getElementById('content').scrollTop=0;showBubble();askBalance();return}
  if(e.target.closest('#orb')){S.voice=true;hc('home');return}
  if(e.target.matches('[data-scrim]')){closeLayer();return}
@@ -2153,10 +2200,10 @@ document.addEventListener('click',e=>{
   favStore:()=>{S.favStore=S.selStore;render();const x=STORES.find(z=>z.id===S.favStore);toast('★ '+x.name+' is now your store')},
   routeStore:()=>{const x=STORES.find(z=>z.id===S.selStore);toast('Directions to '+x.name+': '+x.walk+' min walk')},
   cam:camSheet, camDone:()=>{S.cam=false;closeLayer()},
-  noBalance:()=>{S.balanceAsked=true;showBubble();say('Okay.')},
+  noBalance:()=>{S.balanceAsked=true;S.moreBubbleDone=true;showBubble();say('Okay.')},
   nfc, nfcOk, scan:scanNext, finish, payMethod, payNow, topUp, topUpGo, payRegister, payWallet, tapPay, payByWallet, payByRegister, voicePay:payVoice,
   closeLayer, closeHC:closeLayer,
-  hideBubble:()=>{S.bubbleOff=true;if(S.tab==='more')S.balanceAsked=true;showBubble();say('Suggestion closed.')},
+  hideBubble:()=>{S.bubbleOff=true;if(S.tab==='more'){S.balanceAsked=true;S.moreBubbleDone=true}showBubble();say('Suggestion closed.')},
   listen:()=>{hc(S.overlay==='home'?'offers':'home')},
   addOffers:()=>{offers.forEach(o=>addItem(o.id));S.doneMsg=`I added ${offers.length} offers to your cart. You now have ${pending().length} items to collect.`;render();hc('done')},
   addLow:()=>{lowStock.forEach(o=>addItem(o.id));S.doneMsg=`I added eggs, coffee beans and bananas. You now have ${pending().length} items to collect.`;render();hc('done')},
@@ -2244,7 +2291,7 @@ const PLUS='path("M5 12 L19 12 M12 5 L12 19")',CHECK='path("M4.5 12.5 L9.5 17.5 
 let lastClick=null;
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('#content button,#content [role=button]');lastClick=t?{key:anchorKey(t),top:t.getBoundingClientRect().top}:null},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=document.activeElement;if(t&&t.closest&&t.closest('#content'))lastClick={key:anchorKey(t),top:t.getBoundingClientRect().top}}},true);
-function anchorKey(t){for(const a of ['data-trip','data-coupon','data-pref','data-theme','data-layout','data-mode','data-add','data-store','data-text','data-inc','data-dec','data-grip'])if(t.hasAttribute(a))return `[${a}="${t.getAttribute(a)}"]`;return null}
+function anchorKey(t){for(const a of ['data-trip','data-coupon','data-pref','data-th','data-layout','data-mode','data-add','data-store','data-text','data-inc','data-dec','data-grip'])if(t.hasAttribute(a))return `[${a}="${t.getAttribute(a)}"]`;return null}
 
 const _render=render;
 window.render=render=function(){
