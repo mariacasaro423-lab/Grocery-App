@@ -1236,6 +1236,44 @@ body.show-panel .panel{display:block!important;position:fixed;top:16px;left:16px
 .screen.t-dark .ts-mini{background:var(--raised)}
 .screen.t-contrast .ts-mini{background:#000;box-shadow:0 0 0 3px #fff}
 .screen.t-contrast .ts-mini button{color:#FFD60A}
+
+/* ===== Trolley camera: clear hierarchy, readable sizes, full-width product grid ===== */
+.sheet.cam{--cam-acc:oklch(0.78 0.11 247);--cam-on:oklch(0.2 0.04 247);background:oklch(0.17 0.008 250);color:#F2F2F2;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.screen.t-contrast .sheet.cam{--cam-acc:#FFD60A;--cam-on:#000;background:#000}
+.camhead{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-size:inherit;color:inherit}
+.camhead h3{margin:0;font-size:var(--fs-title);line-height:1.2;color:#fff}
+.camhead .live{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:oklch(0.42 0.15 25);color:#fff;font-size:var(--fs-badge);font-weight:700}
+.camhead .rec{margin:0;width:8px;height:8px;background:#fff}
+.camhead .tid{margin-left:auto;font-size:var(--fs-meta);color:#C7C7CC}
+.camview{height:200px;border-radius:20px}
+.camhint{font-size:var(--fs-body);color:#D0D0D5;line-height:1.4}
+.camview.over{outline-color:var(--cam-acc)}
+.blabel{font-size:var(--fs-meta)!important}
+.camres{display:flex;flex-direction:column;gap:2px;margin:12px 0 4px;padding:12px 14px;border-radius:16px;background:oklch(1 0 0 / .07);min-height:0;font-size:var(--fs-meta);color:#D0D0D5;line-height:1.4}
+.camres b{font-size:var(--fs-body);color:#fff}
+.camres .extra{color:var(--cam-acc);font-weight:700}
+.tray{display:block!important;overflow:visible;padding:0}
+.tray-h{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:var(--fs-body);font-weight:700;color:#fff}
+.tray-h span{min-width:26px;height:26px;padding:0 8px;border-radius:13px;background:oklch(1 0 0 / .14);display:grid;place-items:center;font-size:var(--fs-badge)}
+.tray-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:8px}
+.tchip{min-width:0!important;max-width:none!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start;gap:10px!important;padding:8px 10px!important;min-height:64px;border-radius:14px!important;background:oklch(1 0 0 / .08)!important;border:2px solid oklch(1 0 0 / .14)!important;text-align:left;color:#fff!important}
+.tchip:hover,.tchip:focus-visible{border-color:var(--cam-acc)!important}
+.tc-img{width:44px;height:44px;flex:none;border-radius:10px;background:oklch(0.95 0.012 250);display:grid;place-items:center;font-size:1.75rem}
+.tc-img .timg{width:38px!important;height:38px!important;object-fit:contain}
+.tc-t{display:flex;flex-direction:column;min-width:0}
+.tc-t b{font-size:var(--fs-meta);line-height:1.25;overflow-wrap:break-word}
+.tc-t small{font-size:var(--fs-meta);color:#C7C7CC}
+.tray-empty{margin:16px 0 0;font-size:var(--fs-body);color:#D0D0D5}
+.sheet.cam .camdone{margin-top:16px;min-height:56px;background:var(--cam-acc)!important;color:var(--cam-on)!important;font-size:var(--fs-body)}
+.screen.t-contrast .tchip{border-color:#fff!important}
+.tc-t{align-items:flex-start;text-align:left}
+
+/* panels never taller than the screen: they scroll inside, drag-to-close stays on the handle */
+.sheet{max-height:calc(100% - 12px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.sheet .grab{touch-action:none;cursor:grab}
+.sheet.cam .camview{height:clamp(120px,24vh,200px)}
+.sheet.cam .camdone{position:sticky;bottom:0;z-index:2;box-shadow:0 -12px 16px oklch(0.17 0.008 250)}
+.screen.t-contrast .sheet.cam .camdone{box-shadow:0 -12px 16px #000}
 </style>
 </head>
 <body>
@@ -1867,9 +1905,11 @@ function camProduct(id){
  return c?{it:{id,name:c.name,unit:c.unit,price:c.price,emoji:c.emoji,aisle:c.aisle,qty:1},onList:false}:null;
 }
 function trayHTML(){
- const items=[...pending().map(i=>({i,on:true})),...EXTRAS.filter(id=>!S.list.some(x=>x.id===id)).map(id=>({i:camProduct(id).it,on:false}))];
- if(!items.length)return '<div style="color:#999;font-size:0.9375rem;padding:8px 0">Nothing left to put in.</div>';
- return items.map(({i,on})=>`<button class="tchip" draggable="true" data-cam="${i.id}" aria-label="Put ${i.name} in the trolley"><span>${thumb(i.id,i.emoji,"timg")}</span><small>${i.name}</small><em>${on?'On your list':'Not on list'}</em></button>`).join('');
+ const mine=pending(),extra=EXTRAS.filter(id=>!S.list.some(x=>x.id===id)).map(id=>camProduct(id).it);
+ if(!mine.length&&!extra.length)return '<p class="tray-empty">Everything on your list is in the trolley.</p>';
+ const chip=(i,on)=>`<button class="tchip" draggable="true" data-cam="${i.id}" aria-label="Put ${i.name} in the trolley${on?'':', not on your list'}"><span class="tc-img">${thumb(i.id,i.emoji,"timg")}</span><span class="tc-t"><b>${i.name}</b><small>€ ${eur(i.price)}</small></span></button>`;
+ return `${mine.length?`<h4 class="tray-h">On your list <span>${mine.length}</span></h4><div class="tray-g">${mine.map(i=>chip(i,true)).join('')}</div>`:''}
+ ${extra.length?`<h4 class="tray-h">Not on your list <span>${extra.length}</span></h4><div class="tray-g">${extra.map(i=>chip(i,false)).join('')}</div>`:''}`;
 }
 function camSheet(){
  if(S.tab!=='list'){S.tab='list';render();showBubble()}
@@ -1877,11 +1917,11 @@ function camSheet(){
  S.cam=true;S.camBusy=false;
  const L=document.getElementById('layer');
  L.innerHTML=`<div class="scrim" data-scrim><div class="sheet cam" role="dialog" aria-label="Trolley camera"><div class="grab"></div>
- <div class="camhead"><span><span class="rec"></span>Trolley camera · live</span><span>T-12 · NFC linked</span></div>
- <div class="camview" id="camview"><div class="basket"></div><div class="camhint">Drag a product into the trolley<br>or tap it below</div></div>
- <div class="camres" id="camres" aria-live="polite">Waiting for a product… The camera recognises it and adds it to checkout.</div>
+ <div class="camhead"><h3>Trolley camera</h3><span class="live"><span class="rec"></span>Live</span><span class="tid">Trolley <span class="code">T-12</span></span></div>
+ <div class="camview" id="camview"><div class="basket"></div><div class="camhint">Drag a product here,<br>or tap it below</div></div>
+ <div class="camres" id="camres" aria-live="polite"><b>Put a product in the trolley</b><span>The camera adds it to Checkout &amp; payment.</span></div>
  <div class="tray" id="tray">${trayHTML()}</div>
- <button class="btn pri" data-do="camDone">Done</button></div></div>`;
+ <button class="btn pri camdone" data-do="camDone">Done</button></div></div>`;
  const v=document.getElementById('camview');
  v.addEventListener('dragover',e=>{e.preventDefault();v.classList.add('over')});
  v.addEventListener('dragleave',()=>v.classList.remove('over'));
@@ -1893,8 +1933,8 @@ function camDrop(id){
  if(P.onList&&P.it.status!=='pending')return;
  S.camBusy=true;
  const v=document.getElementById('camview'),r=document.getElementById('camres');
- v.innerHTML=`<div class="basket"></div><div class="drop">${thumb(P.it.id,P.it.emoji,"dimg")}</div><div class="bbox" id="bbox"><i class="scanline"></i></div><span class="blabel" id="blabel">AI analysing…</span>`;
- r.innerHTML='AI image recognition running…';
+ v.innerHTML=`<div class="basket"></div><div class="drop">${thumb(P.it.id,P.it.emoji,"dimg")}</div><div class="bbox" id="bbox"><i class="scanline"></i></div><span class="blabel" id="blabel">Identifying…</span>`;
+ r.innerHTML='<b>Identifying the product…</b>';
  const chip=document.querySelector(`[data-cam="${id}"]`);if(chip)chip.style.opacity=.3;
  setTimeout(()=>{
   const conf=94+Math.floor(Math.random()*5);
@@ -1902,8 +1942,8 @@ function camDrop(id){
   const bl=document.getElementById('blabel');bl.classList.add('ok');bl.textContent=`✓ ${P.it.name} · ${conf}%`;
   if(P.onList){P.it.status='trolley'}else{S.list.push({...P.it,status:'trolley'})}
   try{if(S.prefs&&S.prefs.haptic&&navigator.vibrate)navigator.vibrate(12)}catch(_){}
-  r.innerHTML=`<b>✓ ${P.it.name}</b> recognised (${conf}% match) and added to checkout · € ${eur(P.it.price)}${P.onList?'':'<br><span style="color:var(--hc-acc)">Not on your list: added as an extra item.</span>'}<br>Checkout total: <b>€ ${eur(total())}</b>`;
-  say(`${P.it.name} recognised and added to checkout.${P.onList?'':' It was not on your list.'} Total ${eur(total())} euro.`);
+  r.innerHTML=`<b>✓ ${P.it.name} · € ${eur(P.it.price)}</b><span>Added to Checkout &amp; payment. Total € ${eur(total())}</span>${P.onList?'':'<span class="extra">Not on your list, added as an extra.</span>'}`;
+  say(`${P.it.name} added to checkout.${P.onList?'':' It was not on your list.'} Total ${eur(total())} euro.`);
   render();document.getElementById('tray').innerHTML=trayHTML();
   S.camBusy=false;
   if(!pending().length)setTimeout(()=>{if(S.cam){closeLayer();S.cam=false;allDone()}},1600);
@@ -2137,7 +2177,7 @@ const rubber=(o,dim,c=.55)=>(o*dim*c)/(dim+c*Math.abs(o));
 (function sheetDrag(){
  let st=null;
  document.addEventListener('pointerdown',e=>{
-  const sh=e.target.closest('.sheet');if(!sh||e.target.closest('button,input,.tray,.camview,.payopt'))return;
+  const sh=e.target.closest('.sheet');if(!sh||e.target.closest('button,input,.tray,.camview,.payopt'))return;if(sh.scrollHeight>sh.clientHeight+1&&!e.target.closest('.grab'))return;
   if(sh._stop)sh._stop();                              // interrupt: grab it mid-flight
   const y0=sh._y||0;sh.setPointerCapture(e.pointerId);
   st={sh,scrim:sh.closest('.scrim'),start:e.clientY-y0,h:sh.offsetHeight,hist:[[e.timeStamp,y0]]};
